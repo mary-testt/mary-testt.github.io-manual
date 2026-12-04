@@ -13,8 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
+<!-- Transición entre páginas: si venimos del otro sitio (manual ↔ descargas), el cargador arranca visible -->
+<script>try{if(sessionStorage.getItem('mary-pl')){document.documentElement.classList.add('pl-in');setTimeout(function(){document.documentElement.classList.remove('pl-in')},4000)}}catch(e){}</script>
 </head>
 <body>
+<div class="page-loader" aria-hidden="true"><svg class="pl-iso" viewBox="72.4 -2.4 26 23.7"></svg></div>
 
 <a class="skip" href="#downloads">Saltar a las descargas</a>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>

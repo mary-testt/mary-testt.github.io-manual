@@ -108,7 +108,6 @@ function applyTexture(el, { fg = '#5C000B', op = .3, size = 48 } = {}) {
   el.style.setProperty('--tw', `${(TW * k).toFixed(1)}px`);
   el.style.setProperty('--th', `${(TH * k).toFixed(1)}px`);
 }
-applyTexture($('.cs-texture'), { op: .28, size: 34 });
 applyTexture($('.site-hero-tex'), { op: .3, size: 26 });
 // Frente de la tarjeta (según el arte del equipo de diseño): la trama sangra por arriba, abajo e izquierda,
 // pero termina con isotipos completos y deja un isotipo de margen antes del logo vertical.
@@ -216,6 +215,8 @@ function esenciaFrame() {
   const t = Math.min(1, prog / .78);
   const e = 1 - Math.pow(1 - t, 3);
   spread(esMods, (1 - e) * 15, (1 - e) * 140, .2 + .8 * e);
+  // Los pétalos viajan en gris y solo toman el Rojo Mary cuando ya casi se unen en el centro
+  esSvg.style.fill = mix('#A8A8A8', ROJO, Math.min(1, Math.max(0, (e - .93) / .06)));
   esLines.style.setProperty('--es-line', mix('#EBEBEB', '#DBDBDB', e)); // pág. 2 → pág. 3 del brandbook
   meter.style.transform = `scaleX(${prog})`;
   const idx = prog < .34 ? 0 : prog < .68 ? 1 : 2;
@@ -667,6 +668,44 @@ const anims = {
   }
 };
 $$('[data-replay]').forEach(b => b.addEventListener('click', () => anims[b.dataset.replay]()));
+
+/* ---------- Transición manual ↔ descargas con el cargador de «12 Movimiento» ---------- */
+(() => {
+  const pl = $('.page-loader'); if (!pl) return;
+  const root = document.documentElement;
+  const mods = buildMods($('.pl-iso', pl));
+  const spin = () => mods.forEach((m, i) => { m.getAnimations?.().forEach(a => a.cancel());
+    m.animate?.([{ opacity: .22 }, { opacity: 1, offset: .25 }, { opacity: .22, offset: .7 }, { opacity: .22 }],
+      { duration: 1200, delay: i * 200, iterations: Infinity, easing: 'ease-in-out' }); });
+  const stop = () => mods.forEach(m => m.getAnimations?.().forEach(a => a.cancel()));
+  // Llegada: el cargador ya está visible (lo activa el script del <head>); se desvanece al terminar de cargar
+  if (root.classList.contains('pl-in')) {
+    try { sessionStorage.removeItem('mary-pl'); } catch {}
+    spin();
+    const t0 = performance.now();
+    const hide = () => setTimeout(() => {
+      root.classList.remove('pl-in');
+      setTimeout(stop, 600);
+    }, Math.max(0, 650 - (performance.now() - t0)));
+    document.readyState === 'complete' ? hide() : addEventListener('load', hide, { once: true });
+  }
+  // Salida: al ir a la otra página, el cargador cubre la pantalla suavemente y luego se navega
+  const here = location.pathname.split('/').pop() || 'index.html';
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || reduceMotion || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    const page = url.pathname.split('/').pop() || 'index.html';
+    if (url.origin !== location.origin || page === here || !/^(index|descargas)\.html$/.test(page)) return;
+    e.preventDefault();
+    try { sessionStorage.setItem('mary-pl', '1'); } catch {}
+    spin();
+    root.classList.add('pl-out');
+    setTimeout(() => { location.href = url.href; }, 700);
+  });
+  // Al volver con el botón «atrás», el navegador puede restaurar la página con el cargador puesto
+  addEventListener('pageshow', e => { if (e.persisted) { root.classList.remove('pl-out', 'pl-in'); stop(); } });
+})();
 if (!reduceMotion && $('.motion')) {
   const mo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { Object.values(anims).forEach(fn => fn()); mo.disconnect(); }
@@ -819,20 +858,38 @@ function aseFile(group, swatches) {
   ];
   const variants = [['Rojo', ROJO], ['Blanco', '#FFFFFF'], ['Carbón', CARBON]];
   const sym = { h: 'logo-h', v: 'logo-v', i: 'iso' };
+  // Cada tarjeta tiene un solo botón "Descargar" que despliega la lista de formatos (ocupa menos espacio)
+  const opt = (attrs, col, label, ext) =>
+    `<li><button ${attrs}><i class="dlm-dot" style="background:${col}"></i><span>${label}</span><small>${ext}</small></button></li>`;
+  const menuBox = groups => `
+      <details class="dlm">
+        <summary>Descargar <span class="dlm-caret" aria-hidden="true"></span></summary>
+        <div class="dlm-pop">${groups.map(([h, li]) => `<p>${h}</p><ul>${li}</ul>`).join('')}</div>
+      </details>`;
   let html = items.map(it => `
     <article class="dl">
       <div class="dl-prev" style="background:${it.prev}"><svg style="fill:${it.c}"><use href="#${sym[it.type]}"/></svg></div>
-      <h3>${it.t}</h3>
-      <div class="dl-actions">${variants.map(([n, col]) => `<button data-dl="${it.type}" data-col="${col}" data-n="${n}" data-f="svg">SVG ${n}</button>`).join('')}
-      ${variants.slice(0, 2).map(([n, col]) => `<button data-dl="${it.type}" data-col="${col}" data-n="${n}" data-f="png">PNG ${n}</button>`).join('')}</div>
+      <h3>${it.t}</h3>${menuBox([
+        ['Vector · SVG', variants.map(([n, col]) => opt(`data-dl="${it.type}" data-col="${col}" data-n="${n}" data-f="svg"`, col, n, '.svg')).join('')],
+        ['Imagen · PNG 2400 px', variants.slice(0, 2).map(([n, col]) => opt(`data-dl="${it.type}" data-col="${col}" data-n="${n}" data-f="png"`, col, n, '.png')).join('')]
+      ])}
     </article>`).join('');
   html += `
     <article class="dl">
       <div class="dl-prev" id="dlTex"></div>
-      <h3>Textura de marca</h3>
-      <div class="dl-actions"><button data-tex="red">SVG fondo rojo</button><button data-tex="white">SVG fondo blanco</button></div>
+      <h3>Textura de marca</h3>${menuBox([
+        ['Vector · SVG', opt('data-tex="red"', ROJO, 'Fondo rojo', '.svg') + opt('data-tex="white"', '#FFFFFF', 'Fondo blanco', '.svg')]
+      ])}
     </article>`;
   wrap.innerHTML = html;
+  // Solo una lista abierta a la vez; se cierra al hacer clic fuera, al elegir un formato o con Escape
+  const dlms = $$('.dlm', wrap);
+  dlms.forEach(d => d.addEventListener('toggle', () => { if (d.open) dlms.forEach(o => o !== d && (o.open = false)); }));
+  document.addEventListener('click', e => { if (!e.target.closest('.dlm')) dlms.forEach(d => (d.open = false)); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const d = dlms.find(x => x.open); if (d) { d.open = false; d.querySelector('summary').focus(); }
+  });
 
   // Colores oficiales: códigos para copiar + paleta .ASE (Adobe Swatch Exchange)
   const box = $('#dlColors');
@@ -875,6 +932,7 @@ function aseFile(group, swatches) {
   applyTexture($('#dlTex'), { op: .35, size: 22 }); $('#dlTex').style.backgroundColor = ROJO;
   wrap.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
+    b.closest('.dlm')?.removeAttribute('open');
     const names = { h: 'horizontal', v: 'vertical', i: 'isotipo' };
     if (b.dataset.dl) {
       const type = b.dataset.dl, col = b.dataset.col, n = b.dataset.n.toLowerCase().replace('ó', 'o');
