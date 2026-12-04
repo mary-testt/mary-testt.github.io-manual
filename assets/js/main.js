@@ -108,13 +108,26 @@ function applyTexture(el, { fg = '#5C000B', op = .3, size = 48 } = {}) {
   el.style.setProperty('--tw', `${(TW * k).toFixed(1)}px`);
   el.style.setProperty('--th', `${(TH * k).toFixed(1)}px`);
 }
-applyTexture($('#heroTexture'), { op: .3, size: 62 });
-applyTexture($('.menu-texture'), { fg: '#1B1416', op: .035, size: 96 });
 applyTexture($('.cs-texture'), { op: .28, size: 34 });
 applyTexture($('.site-hero-tex'), { op: .3, size: 26 });
-applyTexture($('.card-tex'), { op: .22, size: 30 });
+// Frente de la tarjeta (según el arte del equipo de diseño): la trama sangra por arriba, abajo e izquierda,
+// pero termina con isotipos completos y deja un isotipo de margen antes del logo vertical.
+(() => {
+  const el = $('.card-tex'); if (!el) return;
+  const H = 1000, W = H * 623 / 392;          // misma proporción que .card-flip
+  const s = 119, k = s / 18.93;               // isotipo de la trama ≈ 12 % del alto de la tarjeta
+  const dx = TW * k, dy = TH / 2 * k, half = 21.143 * k / 2;
+  // borde izquierdo del logo (ver svg.card-front-logo en el CSS) menos un isotipo de margen
+  const limit = W * .917 - H * .067 - H * .1341 / 2 - s;
+  let uses = '';
+  for (let r = 0, y = 25; y - s / 2 < H; r++, y += dy)
+    for (let x = r % 2 ? dx / 2 : 0; x + half <= limit; x += dx)
+      uses += `<use href="#g-iso" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-CX} ${-CY})"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W.toFixed(1)} ${H}" width="100%" height="100%" aria-hidden="true"><g fill="#5C000B" fill-opacity=".22">${uses}</g></svg>`;
+})();
 applyTexture($('.band-tex'), { op: .35, size: 11 });
 applyTexture($('.slide-tex'), { op: .3, size: 16 });
+applyTexture($('.dl-page-tex'), { op: .3, size: 44 });
 
 /* ---------------------------------------------------------
    4. MÓDULOS ANIMABLES DEL ISOTIPO
@@ -139,8 +152,12 @@ function spread(mods, s, rot = 0, op = 1) {
   mods.forEach((m, i) => { m.style.transform = modTransform(i, s, rot); m.style.opacity = op; });
 }
 
+/* El mismo script sirve al manual (index.html) y a la página de descargas (descargas.html):
+   cada bloque solo se ejecuta si sus elementos existen en la página actual. */
+
 /* ---------- Hero ---------- */
 const heroSvg = $('#heroIso');
+if (heroSvg) {
 const heroMods = buildMods(heroSvg);
 const heroRot = heroSvg.querySelector('.rot');
 spread(heroMods, 12, 90, 0);
@@ -161,16 +178,18 @@ if (!reduceMotion) {
     heroSvg.style.transform = `translate(${x * -18}px, ${y * -18}px)`;
   });
 }
+}
 
 /* ---------- Esencia (scroll) ---------- */
 const esencia = $('#esencia');
-const esMods = buildMods($('#assembleIso'));
-const steps = $$('.step', esencia);
+const esMods = esencia ? buildMods($('#assembleIso')) : [];
+const steps = esencia ? $$('.step', esencia) : [];
 const meter = $('#esenciaMeter');
 // Tres líneas grises a 0°, 60° y 120° que cruzan el centro del isotipo y pasan entre sus módulos
 // (brandbook, págs. 2 y 3: cada línea mide ≈ 12,4 % de la altura del isotipo y ocupa el hueco entre módulos).
 const esLines = $('#esenciaLines'), esSvg = $('#assembleIso'), symLines = $('#simboloLines');
 function esenciaLines() {
+  if (!esLines) return;
   const host = esLines.getBoundingClientRect(), m = esSvg.getScreenCTM();
   if (!m || !host.width) return;
   const cx = m.a * CX + m.c * CY + m.e - host.left, cy = m.b * CX + m.d * CY + m.f - host.top;
@@ -190,6 +209,7 @@ esenciaLines();
 addEventListener('resize', esenciaLines);
 document.fonts?.ready.then(esenciaLines);
 function esenciaFrame() {
+  if (!esencia) return;
   const r = esencia.getBoundingClientRect();
   const total = r.height - innerHeight;
   const prog = Math.min(1, Math.max(0, -r.top / total));
@@ -207,6 +227,7 @@ function esenciaFrame() {
    --------------------------------------------------------- */
 (() => {
   const svg = $('#constructSvg');
+  if (!svg) return;
   const ax = [90, 30, 150].map(a => {
     const r = a * Math.PI / 180, L = 13.5;
     return `<line x1="${CX - Math.cos(r) * L}" y1="${CY - Math.sin(r) * L}" x2="${CX + Math.cos(r) * L}" y2="${CY + Math.sin(r) * L}"/>`;
@@ -254,6 +275,7 @@ function esenciaFrame() {
    --------------------------------------------------------- */
 (() => {
   const svg = $('#wordmarkSvg');
+  if (!svg) return;
   const top = 6.69, base = 12.27;
   svg.innerHTML = `
     <g class="guide">
@@ -277,6 +299,7 @@ function esenciaFrame() {
    --------------------------------------------------------- */
 (() => {
   const svg = $('#versionSvg'), stage = $('#versionStage'), desc = $('#versionDesc');
+  if (!svg) return;
   const tpl = {
     h: {
       vb: '-1 -4 98 27',
@@ -334,6 +357,7 @@ const RAMP = [
   { k: 'rojo-oscuro', n: 'Rojo oscuro', hex: '#9F0012' }
 ];
 (() => {
+  if (!$('#ramp')) return;
   const c = contrast(ROJO, '#FFFFFF');
   $('#mainContrast').innerHTML = `${c.toFixed(1)}:1 <small>AA</small>`;
   $('#ramp').innerHTML = RAMP.map(({ n, hex }) => {
@@ -348,6 +372,7 @@ const RAMP = [
    9. MARCA SOBRE COLOR
    --------------------------------------------------------- */
 (() => {
+  if (!$('#rainbow')) return;
   const SW = [ROJO,'#EA5B25', '#F08A24', '#F7A823', '#FFD200', '#F2E500', '#C4D82E', '#8DC63F', '#3AAA35',
               '#009B77', '#00A19A', '#00A0C6', '#0083C9', '#2B5BA8', '#3F3F8F', '#6A3D8F', '#161213', '#FFFFFF'];
   const stage = $('#oncolorStage'), logo = $('#oncolorLogo'), status = $('#oncolorStatus');
@@ -385,6 +410,7 @@ const RAMP = [
    --------------------------------------------------------- */
 (() => {
   const svg = $('#protectSvg');
+  if (!svg) return;
   const V = ISO[0], mc = [CX, X / 2]; // módulo superior y su centro
   const mod = (tx, ty, rot, sc = 1) => `<path d="${V}" transform="translate(${tx} ${ty}) rotate(${rot}) scale(${sc}) translate(${-mc[0]} ${-mc[1]})"/>`;
   const label = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle">X</text>`;
@@ -420,19 +446,62 @@ const RAMP = [
   }));
   render('h');
 
-  $$('.reduce-card').forEach(card => {
+  /* Tamaño real en pantalla. El navegador asume 96 ppp (1 cm = 37,8 px CSS), que casi nunca coincide con el
+     monitor real. Con una tarjeta ISO (8,56 × 5,40 cm) la persona calibra su pantalla; se guardan los píxeles
+     FÍSICOS por cm (px CSS × devicePixelRatio), así la calibración sigue valiendo aunque cambie el zoom. */
+  const KEY = 'mary-px-fisicos-por-cm', DEFAULT_CM = 96 / 2.54;
+  const reduce = $('.reduce'), range = $('#calibRange');
+  const calibOn = !!$('#calib'); // el panel está desactivado (comentado) en index.html: se usan medidas estándar
+  const stored = () => { if (!calibOn) return null; const v = parseFloat(localStorage.getItem(KEY)); return v > 0 ? v : null; };
+  const cssPerCm = () => { const s = stored(); return s ? s / devicePixelRatio : DEFAULT_CM; };
+  let preview = null; // valor provisional mientras se ajusta el control
+  const cards = $$('.reduce-card').map(card => {
     const input = $('input', card), logo = $('.logo', card), val = $('.reduce-val', card), flag = $('.reduce-flag', card);
     const min = +card.dataset.min, ratio = { h: 18.93 / 96, v: 45.65 / 70.49, i: 18.93 / 21.143 }[card.dataset.kind];
     const upd = () => {
-      const v = +input.value;
-      logo.style.width = `${v}cm`; logo.style.height = `${(v * ratio).toFixed(3)}cm`;
+      const v = +input.value, k = preview ?? cssPerCm();
+      logo.style.width = `${(v * k).toFixed(2)}px`; logo.style.height = `${(v * ratio * k).toFixed(2)}px`;
       val.textContent = `${v.toFixed(1)} cm`;
       const low = v < min - 1e-9;
       card.classList.toggle('is-low', low);
       flag.textContent = low ? 'Bajo el mínimo' : v < min + .05 ? 'Mínimo' : 'Legible';
     };
-    input.addEventListener('input', upd); upd();
+    input.addEventListener('input', upd);
+    return upd;
   });
+  const paintScale = () => {
+    const k = preview ?? cssPerCm();
+    reduce.style.setProperty('--cm', `${k.toFixed(3)}px`);
+    cards.forEach(fn => fn());
+    if (!calibOn) return;
+    const ok = !!stored();
+    $('#calibDot').style.background = ok ? '#2E7D32' : '#F2A900';
+    $('#calibMsg').innerHTML = ok
+      ? '<b>Pantalla calibrada.</b> Los ejemplos se muestran a tamaño real.'
+      : '<b>Sin calibrar.</b> Los tamaños son aproximados. Calibra tu pantalla para verlos a tamaño real.';
+  };
+  if (!calibOn) { paintScale(); return; }
+  const panel = $('#calibPanel'), btn = $('#calibBtn');
+  const openPanel = open => {
+    panel.hidden = !open; btn.setAttribute('aria-expanded', open);
+    btn.textContent = open ? 'Cerrar' : (stored() ? 'Volver a calibrar' : 'Calibrar pantalla');
+    preview = open ? cssPerCm() : null;
+    if (open) range.value = preview.toFixed(1);
+    paintScale();
+  };
+  btn.addEventListener('click', () => openPanel(panel.hidden));
+  range.addEventListener('input', () => { preview = +range.value; paintScale(); });
+  $('#calibSave').addEventListener('click', () => {
+    localStorage.setItem(KEY, String(+range.value * devicePixelRatio));
+    openPanel(false); toast('Calibración guardada: los ejemplos están a tamaño real');
+  });
+  $('#calibReset').addEventListener('click', () => {
+    localStorage.removeItem(KEY); preview = DEFAULT_CM; range.value = DEFAULT_CM.toFixed(1); paintScale();
+    btn.textContent = 'Cerrar'; toast('Calibración restablecida');
+  });
+  addEventListener('resize', () => { if (preview === null) paintScale(); }); // el zoom cambia devicePixelRatio
+  btn.textContent = stored() ? 'Volver a calibrar' : 'Calibrar pantalla';
+  paintScale();
 })();
 
 /* ---------------------------------------------------------
@@ -442,7 +511,9 @@ const tex = { bg: 'red', scale: 48, op: 18 };
 const TEX_BG = { red: ROJO, white: '#FFFFFF' };
 const texFg = () => (tex.bg === 'red' ? '#5C000B' : ROJO);
 (() => {
-  const prev = $('#texturePreview'), field = $('#textureField'), tLogo = $('.texture-logo', prev);
+  const prev = $('#texturePreview');
+  if (!prev) return;
+  const field = $('#textureField'), tLogo = $('.texture-logo', prev);
   // Composición del arte final: la trama solo usa isotipos completos, deja margen en los bordes
   // y se detiene antes de la franja del logo. El isotipo de la trama mide lo mismo que el del logo.
   const paint = () => {
@@ -502,6 +573,7 @@ function textureFileSVG(bg = 'red', scale = 48, opPct = 18, W = 1920, H = 1080) 
    --------------------------------------------------------- */
 (() => {
   const t = $('#tText');
+  if (!t) return;
   const st = { w: 700, size: 72, up: true };
   const paint = () => {
     t.style.fontWeight = st.w;
@@ -521,28 +593,21 @@ function textureFileSVG(bg = 'red', scale = 48, opPct = 18, W = 1920, H = 1080) 
    13. MAPA DE APLICACIONES + USOS INCORRECTOS
    --------------------------------------------------------- */
 (() => {
+  if (!$('#appmap')) return;
   const tiles = [
     { n: 'Fondo blanco', v: 'Positivo', bg: '#FFFFFF', c: ROJO },
     { n: 'Fondo corporativo', v: 'Negativo', bg: ROJO, c: '#FFFFFF' },
     { n: 'Fondo negro', v: 'Negativo', bg: '#161213', c: '#FFFFFF' },
-    { n: 'Fondo metálico', v: 'Negativo', bg: 'linear-gradient(135deg,#55555A 0%,#8E8E92 34%,#B2B2B6 48%,#77777B 63%,#9A9A9E 80%,#5C5C60 100%)', c: '#FFFFFF' },
+    { n: 'Fondo metálico', v: 'Negativo', bg: '#B9B9BB', tex: 'assets/img/fondo-metalico.webp', c: '#FFFFFF' },
     { n: 'Escala de grises', v: 'Una tinta', bg: '#D9D6D5', c: '#231F20' },
     { n: 'Fondo fotográfico', v: 'Negativo', img: 'assets/img/foto-familia.webp', c: '#FFFFFF' },
     { n: 'Fotográfico B/N', v: 'Negativo', img: 'assets/img/foto-familia.webp', bw: true, c: '#FFFFFF' },
-    { n: 'Fondo cartón crudo', v: 'Una tinta', bg: '#BE9467', c: '#231F20', kraft: true }
+    { n: 'Fondo cartón crudo', v: 'Una tinta', bg: '#C2995F', tex: 'assets/img/fondo-carton.webp', c: '#231F20' }
   ];
-  // Cartón kraft: fibras alargadas + grano fino + leve variación de tono (ruido SVG, sin imágenes)
-  const kraftSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320">
-<filter id="blo" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .14  0 0 0 -1.2 .7"/></filter>
-<filter id="fib" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.35" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .23  0 0 0 0 .1  0 0 0 -4 2.3"/></filter>
-<filter id="grn" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .19  0 0 0 0 .08  0 0 0 -2.6 1.45"/></filter>
-<filter id="spk" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 -40 12.2"/></filter>
-<filter id="lgt" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .78  0 0 0 -40 12.4"/></filter>
-<rect width="100%" height="100%" filter="url(#blo)" opacity=".45"/><rect width="100%" height="100%" filter="url(#fib)" opacity=".3"/><rect width="100%" height="100%" filter="url(#grn)" opacity=".3"/><rect width="100%" height="100%" filter="url(#lgt)" opacity=".35"/><rect width="100%" height="100%" filter="url(#spk)" opacity=".7"/></svg>`;
-  const KRAFT = `url(&quot;data:image/svg+xml,${encodeURIComponent(kraftSVG)}&quot;)`;
+  // Metal y cartón: fotos de textura (WebP 640 px, 13 KB y 39 KB); el color de fondo se ve mientras cargan.
   $('#appmap').innerHTML = tiles.map(t => `
     <figure class="app-tile">
-      <div class="app-bg" style="background:${t.bg || '#333'}${t.kraft ? `;background-image:${KRAFT}` : ''}">
+      <div class="app-bg" style="background:${t.bg || '#333'}${t.tex ? ` url('${t.tex}') center/cover no-repeat` : ''}">
         ${t.img ? `<img src="${t.img}" alt="" loading="lazy" style="${t.bw ? 'filter:grayscale(1) contrast(1.05);' : ''}"><span style="position:absolute;inset:0;background:linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.25))"></span>` : ''}
         <svg class="logo" style="color:${t.c}"><use href="#logo-v"/></svg>
       </div>
@@ -602,7 +667,7 @@ const anims = {
   }
 };
 $$('[data-replay]').forEach(b => b.addEventListener('click', () => anims[b.dataset.replay]()));
-if (!reduceMotion) {
+if (!reduceMotion && $('.motion')) {
   const mo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { Object.values(anims).forEach(fn => fn()); mo.disconnect(); }
   }), { threshold: .4 });
@@ -642,8 +707,10 @@ ${RAMP.map(c => `  --mary-${c.k}: ${c.hex};`).join('\n')}
   --mary-duration: 600ms;
   --mary-rotate-step: 60deg;
 }`;
-$('#tokensCode').textContent = tokensCSS;
-$('#copyTokens').addEventListener('click', () => copyText(tokensCSS, 'Tokens CSS copiados'));
+if ($('#tokensCode')) {
+  $('#tokensCode').textContent = tokensCSS;
+  $('#copyTokens').addEventListener('click', () => copyText(tokensCSS, 'Tokens CSS copiados'));
+}
 
 /* ---------------------------------------------------------
    16. FIRMA DE CORREO + TARJETA
@@ -687,15 +754,17 @@ function sigHTML(d) {
 }
 // Muestra ilustrativa y fija (sin formulario): el manual no genera firmas personalizadas.
 (async () => {
+  if (!$('#sigOut')) return;
   try { sigLogoURL = (await sigLogoCanvas()).toDataURL('image/png'); } catch (e) { sigLogoURL = ''; }
   $('#sigOut').innerHTML = sigHTML({
     name: 'Nombre Apellido', role: 'Cargo que desempeña', phone: '+58 000 000 00 00', ext: '000',
     mail: 'nombre@alimentosmary.com', addr: 'Av. Orinoco con calle Mucuchíes, Centro Empresarial Premium, Las Mercedes, Caracas'
   });
 })();
-$('#foldGuides').addEventListener('change', e => $('#letter').classList.toggle('show-folds', e.target.checked));
+$('#foldGuides')?.addEventListener('change', e => $('#letter').classList.toggle('show-folds', e.target.checked));
 (() => {
   const card = $('#cardFlip');
+  if (!card) return;
   const flip = () => { card.classList.toggle('is-flipped'); card.setAttribute('aria-pressed', card.classList.contains('is-flipped')); };
   card.addEventListener('click', flip);
   card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
@@ -719,7 +788,30 @@ async function svgToPngBlob(type, color, width = 2400, bg = null) {
   ctx.drawImage(img, pad, pad, width, h);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
+/* Adobe Swatch Exchange (.ase), formato binario big-endian:
+   'ASEF' · versión 1.0 · nº de bloques · bloques [tipo u16][largo u32][contenido].
+   Grupo: 0xC001 (nombre) … 0xC002. Muestra: 0x0001 = nombre UTF-16 con nulo final,
+   modelo ('RGB ' o 'CMYK'), valores float32 entre 0 y 1, tipo (0 global, 1 directa/spot, 2 normal). */
+function aseFile(group, swatches) {
+  const bytes = [];
+  const u16 = v => bytes.push((v >> 8) & 255, v & 255);
+  const u32 = v => { u16((v >>> 16) & 65535); u16(v & 65535); };
+  const f32 = v => { const b = new DataView(new ArrayBuffer(4)); b.setFloat32(0, v); for (let i = 0; i < 4; i++) bytes.push(b.getUint8(i)); };
+  const nameLen = s => 2 + (s.length + 1) * 2;
+  const name = s => { u16(s.length + 1); for (const ch of s) u16(ch.charCodeAt(0)); u16(0); };
+  [...'ASEF'].forEach(ch => bytes.push(ch.charCodeAt(0)));
+  u16(1); u16(0); u32(swatches.length + 2);
+  u16(0xC001); u32(nameLen(group)); name(group);
+  for (const s of swatches) {
+    u16(0x0001); u32(nameLen(s.name) + 4 + s.v.length * 4 + 2);
+    name(s.name); [...s.model].forEach(ch => bytes.push(ch.charCodeAt(0))); s.v.forEach(f32); u16(s.type);
+  }
+  u16(0xC002); u32(0);
+  return new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' });
+}
 (() => {
+  const wrap = $('#downloads');
+  if (!wrap) return;
   const items = [
     { t: 'Marca horizontal', type: 'h', prev: '#fff', c: ROJO },
     { t: 'Marca vertical', type: 'v', prev: '#fff', c: ROJO },
@@ -736,22 +828,50 @@ async function svgToPngBlob(type, color, width = 2400, bg = null) {
     </article>`).join('');
   html += `
     <article class="dl">
-      <div class="dl-prev" style="background:${ROJO}"><div style="width:96px;height:96px;border-radius:22px;background:#fff;display:grid;place-items:center"><svg style="width:62px;height:56px;fill:${ROJO}"><use href="#iso"/></svg></div></div>
-      <h3>Favicon e ícono de app</h3>
-      <div class="dl-actions"><button data-icon="512">PNG 512</button><button data-icon="1024">PNG 1024</button></div>
-    </article>
-    <article class="dl">
       <div class="dl-prev" id="dlTex"></div>
       <h3>Textura de marca</h3>
       <div class="dl-actions"><button data-tex="red">SVG fondo rojo</button><button data-tex="white">SVG fondo blanco</button></div>
-    </article>
-    <article class="dl">
-      <div class="dl-prev" style="background:#1B1416;color:#F3D9DC;font:700 .8rem/1.6 ui-monospace,Consolas,monospace;text-align:left;place-items:center start">--mary-rojo: #C70017;<br>--mary-font-titulos…<br>--mary-ease…</div>
-      <h3>Tokens de diseño</h3>
-      <div class="dl-actions"><button data-tokens>Descargar CSS</button></div>
     </article>`;
-  const wrap = $('#downloads');
   wrap.innerHTML = html;
+
+  // Colores oficiales: códigos para copiar + paleta .ASE (Adobe Swatch Exchange)
+  const box = $('#dlColors');
+  if (box) {
+    const OFFICIAL = [
+      { n: 'Blanco', hex: '#FFFFFF', rgb: [255, 255, 255], cmyk: [0, 0, 0, 0], use: 'Fondo principal y marca en negativo' },
+      { n: 'Rojo Mary', hex: ROJO, rgb: [199, 0, 23], cmyk: [13, 100, 91, 6], pantone: 'PANTONE 3517 C', use: 'Color institucional', base: true },
+      { n: 'Rojo oscuro', hex: '#9F0012', rgb: [159, 0, 18], use: 'Paleta digital (pantallas)' }
+    ];
+    const row = (k, shown, copy) => `<li><span>${k}</span>${copy ? `<button data-copy="${copy}">${shown}</button>` : `<em>No aplica</em>`}</li>`;
+    box.innerHTML = `
+      <div class="dlc-head">
+        <div><h2 class="h-md">Colores oficiales</h2><p>Haz clic en cualquier código para copiarlo, o descarga la paleta para tus programas de diseño.</p></div>
+        <div class="dl-actions"><button data-ase>Descargar paleta .ASE</button></div>
+      </div>
+      <div class="dlc-grid">${OFFICIAL.map(c => `
+        <article class="dlc">
+          <div class="dlc-sw${c.base ? ' is-base' : ''}" style="background:${c.hex}"></div>
+          <h3>${c.n}</h3><p class="dlc-use">${c.use}</p>
+          <ul class="dlc-codes">
+            ${row('HEX', c.hex, c.hex)}
+            ${row('RGB', c.rgb.join(' · '), `rgb(${c.rgb.join(', ')})`)}
+            ${row('CMYK', c.cmyk && c.cmyk.join(' · '), c.cmyk && `C${c.cmyk[0]} M${c.cmyk[1]} Y${c.cmyk[2]} K${c.cmyk[3]}`)}
+            ${row('Pantone', c.pantone && c.pantone.replace('PANTONE ', ''), c.pantone)}
+          </ul>
+        </article>`).join('')}
+      </div>
+      <p class="note light">El archivo .ASE se abre en Illustrator, Photoshop e InDesign (panel Muestras → Abrir biblioteca de muestras). Incluye el Rojo Mary como tinta directa PANTONE 3517 C, en CMYK y en RGB.</p>`;
+    box.addEventListener('click', e => {
+      if (!e.target.closest('[data-ase]')) return;
+      const S = [];
+      OFFICIAL.forEach(c => {
+        if (c.pantone) S.push({ name: `Rojo Mary · ${c.pantone}`, model: 'CMYK', v: c.cmyk.map(x => x / 100), type: 1 });
+        if (c.cmyk && c.pantone) S.push({ name: `${c.n} · CMYK`, model: 'CMYK', v: c.cmyk.map(x => x / 100), type: 2 });
+        S.push({ name: `${c.n} · RGB ${c.hex}`, model: 'RGB ', v: c.rgb.map(x => x / 255), type: 2 });
+      });
+      download('alimentos-mary-colores.ase', aseFile('Alimentos Mary', S), 'application/octet-stream');
+    });
+  }
   applyTexture($('#dlTex'), { op: .35, size: 22 }); $('#dlTex').style.backgroundColor = ROJO;
   wrap.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -761,15 +881,8 @@ async function svgToPngBlob(type, color, width = 2400, bg = null) {
       const base = `alimentos-mary-${names[type]}-${n}`;
       if (b.dataset.f === 'svg') download(`${base}.svg`, standaloneSVG(type, col), 'image/svg+xml');
       else download(`${base}.png`, await svgToPngBlob(type, col, 2400));
-    } else if (b.dataset.icon) {
-      const s = +b.dataset.icon;
-      const { c, ctx, img } = await svgToCanvas(standaloneSVG('i', '#FFFFFF', 600), s, s, (ctx) => { ctx.fillStyle = ROJO; ctx.fillRect(0, 0, s, s); });
-      const iw = s * .64, ih = iw * 18.93 / 21.143; ctx.drawImage(img, (s - iw) / 2, (s - ih) / 2, iw, ih);
-      c.toBlob(bl => download(`icono-alimentos-mary-${s}.png`, bl));
     } else if (b.dataset.tex) {
       download(`textura-alimentos-mary-${b.dataset.tex}.svg`, textureFileSVG(b.dataset.tex, 48, 18), 'image/svg+xml');
-    } else if ('tokens' in b.dataset) {
-      download('alimentos-mary-tokens.css', tokensCSS, 'text/css');
     }
   });
 })();
@@ -795,8 +908,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-copy
 const nav = $('#nav'), bar = $('#progressBar'), chapterLbl = $('#navChapter');
 const sections = $$('main > section[data-title]:not([hidden])'); // las secciones ocultas no aparecen en el índice
 const menu = $('#menu'), menuBtn = $('#menuBtn');
-$('#menuList').innerHTML = sections.map((s, i) =>
-  `<li><a href="#${s.id}" data-id="${s.id}"><span>${String(i).padStart(2, '0')}</span>${s.dataset.title}</a></li>`).join('');
+// Índice compartido por las dos páginas. En el manual se arma con sus secciones visibles;
+// en descargas.html se usa esta lista (mantenerla igual a las secciones visibles de index.html).
+const TOC = [['inicio', 'Inicio'], ['esencia', 'Esencia'], ['simbolo', 'Símbolo'], ['logotipo', 'Logotipo'], ['versiones', 'Versiones'],
+  ['color', 'Color'], ['sobre-color', 'Marca sobre color'], ['proteccion', 'Espacio y tamaño'], ['textura', 'Textura'], ['tipografia', 'Tipografía'],
+  ['aplicaciones', 'Mapa de aplicaciones'], ['usos-incorrectos', 'Usos incorrectos'], ['movimiento', 'Movimiento'], ['papeleria', 'Papelería']];
+const isManual = !!$('#inicio');
+const tocItems = isManual ? sections.map(s => [s.id, s.dataset.title]) : TOC;
+$('#menuList').innerHTML = tocItems.map(([id, title], i) =>
+  `<li><a href="${isManual ? '' : 'index.html'}#${id}" data-id="${id}"><span>${String(i).padStart(2, '0')}</span>${title}</a></li>`).join('') +
+  `<li><a href="descargas.html" data-id="descargas"><span>${String(tocItems.length).padStart(2, '0')}</span>Descargas</a></li>`;
 const setMenu = open => {
   menuBtn.setAttribute('aria-expanded', open);
   nav.classList.toggle('menu-open', open);

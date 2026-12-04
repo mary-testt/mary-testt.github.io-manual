@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargas · Manual de Marca · Alimentos Mary</title>
+<meta name="description" content="Recursos de marca de Alimentos Mary: logotipos en SVG y PNG, textura y colores oficiales (.ase).">
+<meta name="theme-color" content="#C70017">
+<!-- En revisión por el equipo de diseño: no indexar en buscadores. Quitar esta línea al aprobarse. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" id="favicon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<a class="skip" href="#downloads">Saltar a las descargas</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a href="index.html" class="nav-logo" aria-label="Alimentos Mary — volver al manual">
+    <svg class="logo"><use href="#logo-h"/></svg>
+  </a>
+  <div class="nav-right">
+    <span class="nav-chapter" id="navChapter">Descargas</span>
+    <a class="nav-link" href="index.html">← Manual</a>
+    <button class="nav-toggle" id="menuBtn" aria-expanded="false" aria-controls="menu">
+      <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span> Índice
+    </button>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label="Índice del manual" hidden>
+  <div class="menu-inner">
+    <p class="eyebrow light">Índice</p>
+    <ol class="menu-list" id="menuList"></ol>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ 14 DESCARGAS ============ -->
+<section class="section section-red dl-page" id="descargas" data-title="Descargas">
+  <div class="dl-page-tex" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="chapter light"><b>14</b> Descargas</p>
+      <h1 class="h-xl">Todo listo <em>para usar.</em></h1>
+      <p class="lead">Archivos generados directamente desde los vectores de la marca. SVG para web y diseño; PNG de alta resolución para documentos.</p>
+    </header>
+    <div class="downloads reveal" id="downloads"></div>
+    <div class="dl-colors reveal" id="dlColors"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <svg class="logo"><use href="#logo-h"/></svg>
+    <div>
+      <p><b>Departamento de Mercadeo</b> · Alimentos Mary</p>
+      <p>Brandbook original: Caracas, Venezuela, 2022 · Edición digital interactiva: 2026</p>
+    </div>
+    <a href="index.html" class="btn btn-ghost-light sm">← Volver al manual</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

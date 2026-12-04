@@ -4,7 +4,12 @@
 !/.gitignore
 !/.nojekyll
 !/index.html
+!/descargas.html
 !/assets/
 /assets/img/*
 !/assets/img/aplicacion-boligrafo.png
 !/assets/img/foto-familia.webp
+!/assets/img/fondo-metalico.webp
+!/assets/img/fondo-carton.webp
+!/assets/img/fondo-hero.webp
+!/assets/img/fondo-indice.webp

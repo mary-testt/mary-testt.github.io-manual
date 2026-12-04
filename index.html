@@ -26,6 +26,7 @@
   </a>
   <div class="nav-right">
     <span class="nav-chapter" id="navChapter">Manual de marca</span>
+    <a class="nav-link" href="descargas.html">Descargas</a>
     <button class="nav-toggle" id="menuBtn" aria-expanded="false" aria-controls="menu">
       <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span> Índice
     </button>
@@ -33,7 +34,6 @@
 </header>
 
 <nav class="menu" id="menu" aria-label="Índice del manual" hidden>
-  <div class="menu-texture" aria-hidden="true"></div>
   <div class="menu-inner">
     <p class="eyebrow light">Índice</p>
     <ol class="menu-list" id="menuList"></ol>
@@ -44,15 +44,14 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="inicio" data-title="Inicio">
-  <div class="hero-texture" id="heroTexture" aria-hidden="true"></div>
   <div class="container hero-inner">
     <div class="hero-copy">
       <p class="eyebrow light">Manual de marca · Edición digital 2026</p>
       <h1 class="hero-title"><span>Juntos</span> <span>hacen</span> <span>la marca.</span></h1>
-      <p class="hero-lead">La guía viva de identidad de Alimentos Mary. Todo lo que necesitas para usar el símbolo, el logotipo, el color y la tipografía con consistencia, en impreso y en digital.</p>
+      <p class="hero-lead">Bienvenido al Centro de Marca de Alimentos Mary, una guía integral que reúne los fundamentos estratégicos y visuales que establecen los criterios necesarios para garantizar la consistencia en cada soporte impreso y digital.</p>
       <div class="hero-cta">
         <a class="btn btn-light" href="#esencia">Explorar el manual</a>
-        <a class="btn btn-ghost-light" href="#descargas">Descargar recursos</a>
+        <a class="btn btn-ghost-light" href="descargas.html">Descargar recursos</a>
       </div>
     </div>
     <div class="hero-mark">
@@ -150,7 +149,7 @@
     <header class="sec-head reveal">
       <p class="chapter"><b>03</b> Logotipo</p>
       <h2 class="h-xl">ALIMENTOS <span class="red">+</span> Mary</h2>
-      <p class="lead">Conformado por la palabra <strong>ALIMENTOS</strong> escrita en altas, con altura igual a las letras «ary» del logo de Mary, más el logo de Mary.</p>
+      <p class="lead">Conformado por la palabra <strong>ALIMENTOS</strong> escrita en altas, con una altura igual a las letras «ary» del logo de Mary, más el logo de Mary.</p>
     </header>
 
     <div class="wordmark-stage reveal">
@@ -184,7 +183,7 @@
     <header class="sec-head reveal">
       <p class="chapter"><b>04</b> La marca · Versiones</p>
       <h2 class="h-xl">Juntos hacen la marca.</h2>
-      <p class="lead">Símbolo y logotipo forman una unidad con dos configuraciones oficiales. Su separación no es arbitraria: la define la propia marca.</p>
+      <p class="lead">El símbolo y logotipo forman una unidad con dos configuraciones oficiales. Su separación no es arbitraria: la define la propia marca.</p>
     </header>
 
     <div class="versions reveal">
@@ -292,6 +291,35 @@
         <h3 class="h-md">Reducción mínima</h3>
         <p>Por debajo de estas medidas la marca pierde legibilidad. Mueve el control para probar.</p>
       </div>
+
+      <!-- Calibración (desactivada por ahora): permite ver los ejemplos a tamaño real en la pantalla de cada persona.
+           Para reactivarla, quitar este comentario y el cierre que está después del bloque.
+      <div class="calib" id="calib">
+        <div class="calib-bar">
+          <p class="calib-status"><span class="status-dot" id="calibDot"></span><span id="calibMsg"></span></p>
+          <button class="btn btn-dark sm" id="calibBtn" aria-expanded="false" aria-controls="calibPanel">Calibrar pantalla</button>
+        </div>
+        <div class="calib-panel" id="calibPanel" hidden>
+          <div class="calib-stage">
+            <div class="calib-card" id="calibCard"><span>Tarjeta<br>8,56 × 5,40 cm</span></div>
+          </div>
+          <div class="calib-side">
+            <ol class="calib-steps">
+              <li>Toma una tarjeta bancaria o un carnet: todos miden <b>8,56 × 5,40 cm</b>.</li>
+              <li>Apóyala sobre el rectángulo rojo de la pantalla, en vertical.</li>
+              <li>Mueve el control hasta que los bordes coincidan y guarda.</li>
+            </ol>
+            <label class="ctrl"><span class="spec-k">Tamaño en pantalla</span><input type="range" id="calibRange" min="20" max="80" step="0.1" aria-label="Ajustar el tamaño de la tarjeta en pantalla"></label>
+            <div class="calib-actions">
+              <button class="btn btn-dark sm" id="calibSave">Guardar calibración</button>
+              <button class="btn sm calib-reset" id="calibReset">Restablecer</button>
+            </div>
+            <p class="note">La calibración se guarda en este navegador y se mantiene aunque cambies el zoom. Si usas otro monitor, vuelve a calibrar.</p>
+          </div>
+        </div>
+      </div>
+      fin del bloque de calibración -->
+
       <div class="reduce-grid">
         <div class="reduce-card" data-min="2.5" data-kind="h">
           <div class="reduce-view"><svg class="logo red" style="width:2.5cm"><use href="#logo-h"/></svg></div>
@@ -359,7 +387,7 @@
     <header class="sec-head reveal">
       <p class="chapter"><b>09</b> Tipografía</p>
       <h2 class="h-xl">Una familia, <em>tres pesos.</em></h2>
-      <p class="lead">La web se compone únicamente con <strong>Roboto Condensed</strong> en tres pesos: Black para titulares, Bold para jerarquía y Light para la lectura. Una sola familia da unidad, velocidad de carga y consistencia en cualquier pantalla.</p>
+      <p class="lead">La web se compone únicamente con <strong>Roboto Condensed</strong> en tres pesos tipográficos: Black para titulares, Bold para jerarquía y Light para la lectura. Una sola familia da unidad, velocidad de carga y consistencia en cualquier pantalla.</p>
     </header>
 
     <div class="fonts reveal">
@@ -632,7 +660,7 @@
           </div>
           <div class="paper-copy">
             <h3>Hoja membretada</h3>
-            <p>Formato carta <b>21,59 × 27,94 cm</b>. Logotipo y dirección en la cabecera, cuerpo de texto alineado a la columna derecha y franja en Rojo Mary con trama e isotipo al pie. La sangría y las guías de doblez son determinantes: respétalas para dar sentido a la diagramación.</p>
+            <p>Formato carta <b>21,59 × 27,94 cm</b>. Logotipo y dirección en la cabecera, cuerpo de texto alineado a la columna derecha y cintillo con el color rojo de la marca, trama e isotipo. La sangría y las guías de doblez son determinantes: respétalas para dar sentido a la diagramación.</p>
           </div>
         </div>
       </article>
@@ -640,15 +668,14 @@
   </div>
 </section>
 
-<!-- ============ 16 DESCARGAS ============ -->
-<section class="section section-red" id="descargas" data-title="Descargas">
-  <div class="container">
-    <header class="sec-head reveal">
+<!-- Descargas vive en su propia página: descargas.html -->
+<section class="dl-cta" aria-label="Descargas">
+  <div class="container dl-cta-inner reveal">
+    <div>
       <p class="chapter light"><b>14</b> Descargas</p>
-      <h2 class="h-xl">Todo listo <em>para usar.</em></h2>
-      <p class="lead">Archivos generados directamente desde los vectores de la marca. SVG para web y diseño; PNG de alta resolución para documentos.</p>
-    </header>
-    <div class="downloads reveal" id="downloads"></div>
+      <p class="dl-cta-h">Logos, ícono, textura y tokens, <em>listos para usar.</em></p>
+    </div>
+    <a class="btn btn-light" href="descargas.html">Ir a descargas →</a>
   </div>
 </section>
 
