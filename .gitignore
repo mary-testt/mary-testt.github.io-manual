@@ -1,0 +1,10 @@
+# Solo se publica el sitio web. El brandbook PDF, la carpeta "Alimentos Mary"
+# y las imágenes que el sitio no usa se quedan únicamente en esta computadora.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/assets/
+/assets/img/*
+!/assets/img/aplicacion-boligrafo.png
+!/assets/img/foto-familia.webp
