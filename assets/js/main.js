@@ -354,7 +354,7 @@ function esenciaFrame() {
 // Paleta digital extendida (definida por el equipo de diseño)
 const RAMP = [
   { k: 'blanco', n: 'Blanco', hex: '#FFFFFF' },
-  { k: 'rojo', n: 'Rojo Mary', hex: ROJO },
+  { k: 'gris', n: 'Gris', hex: '#CECCCC' },
   { k: 'rojo-oscuro', n: 'Rojo oscuro', hex: '#9F0012' }
 ];
 (() => {
@@ -364,9 +364,7 @@ const RAMP = [
   $('#ramp').innerHTML = RAMP.map(({ n, hex }) => {
     const txt = contrast(hex, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#1B1416';
     const cr = contrast(hex, txt);
-    // La sección ya es Rojo Mary: su tarjeta va sobre gris #CECCCC con el texto en rojo para que se distinga
-    const look = hex === ROJO ? `background:#CECCCC;color:${ROJO}` : `background:${hex};color:${txt}`;
-    return `<button style="${look}" data-copy="${hex}" class="${hex === ROJO ? 'is-base' : ''}" aria-label="${n} ${hex}, copiar">
+    return `<button style="background:${hex};color:${txt}" data-copy="${hex}" class="${hex === ROJO ? 'is-base' : ''}" aria-label="${n} ${hex}, copiar">
       <b>${n}</b><span>${hex}</span><span class="tag">${cr >= 7 ? 'AAA' : cr >= 4.5 ? 'AA' : 'AA grande'}</span></button>`;
   }).join('');
 })();
