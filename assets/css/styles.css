@@ -99,7 +99,7 @@ svg.logo.red{color:var(--rojo)}
 @media (max-width:420px){.nav-right{gap:.5rem}.nav-link,.nav-toggle{padding:.6rem .75rem;letter-spacing:.1em}}
 
 /* La trama del índice lleva un velo blanco encima para verse más clara */
-.menu{position:fixed;inset:0;z-index:90;background-color:#fff;background-image:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)),url(../img/fondo-indice.webp);background-position:center,center calc(100% + 9vh);background-size:cover,cover;background-repeat:no-repeat;color:var(--tinta);overflow:auto;clip-path:circle(0% at calc(100% - 4rem) 2rem);transition:clip-path .7s var(--ease)}
+.menu{position:fixed;inset:0;z-index:90;background-color:#fff;background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url(../img/fondo-indice.webp);background-position:center,center calc(100% + 9vh);background-size:cover,cover;background-repeat:no-repeat;color:var(--tinta);overflow:auto;clip-path:circle(0% at calc(100% - 4rem) 2rem);transition:clip-path .7s var(--ease)}
 .menu.is-open{clip-path:circle(150% at calc(100% - 4rem) 2rem)}
 /* Celular: la lista ocupa casi toda la pantalla; la trama queda como franja al pie */
 @media (max-width:720px){.menu{background-size:cover,240% auto;background-position:center,center bottom}}
