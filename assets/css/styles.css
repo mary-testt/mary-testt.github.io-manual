@@ -98,10 +98,11 @@ svg.logo.red{color:var(--rojo)}
 .nav.is-solid .nav-link:hover,.nav.menu-open .nav-link:hover{background:rgba(199,0,23,.08)}
 @media (max-width:420px){.nav-right{gap:.5rem}.nav-link,.nav-toggle{padding:.6rem .75rem;letter-spacing:.1em}}
 
-.menu{position:fixed;inset:0;z-index:90;background:#fff url(../img/fondo-indice.webp) center calc(100% + 9vh)/cover no-repeat;color:var(--tinta);overflow:auto;clip-path:circle(0% at calc(100% - 4rem) 2rem);transition:clip-path .7s var(--ease)}
+/* La trama del índice lleva un velo blanco encima para verse más clara */
+.menu{position:fixed;inset:0;z-index:90;background-color:#fff;background-image:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)),url(../img/fondo-indice.webp);background-position:center,center calc(100% + 9vh);background-size:cover,cover;background-repeat:no-repeat;color:var(--tinta);overflow:auto;clip-path:circle(0% at calc(100% - 4rem) 2rem);transition:clip-path .7s var(--ease)}
 .menu.is-open{clip-path:circle(150% at calc(100% - 4rem) 2rem)}
 /* Celular: la lista ocupa casi toda la pantalla; la trama queda como franja al pie */
-@media (max-width:720px){.menu{background-size:240% auto;background-position:center bottom}}
+@media (max-width:720px){.menu{background-size:cover,240% auto;background-position:center,center bottom}}
 .menu-texture{position:absolute;inset:0;pointer-events:none}
 .menu .eyebrow{color:var(--rojo)}
 .menu-inner{position:relative;width:min(1240px,100% - 2*var(--pad));margin:0 auto;padding:7rem 0 4rem}
@@ -244,9 +245,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .spec-card{background:#fff;border-radius:var(--r);padding:1.6rem;box-shadow:0 1px 0 var(--linea)}
 .spec-card .spec-v{font:900 1.8rem/1.2 var(--f-title);color:var(--rojo);margin:.2rem 0 .8rem;min-height:2.2rem;display:flex;align-items:center}
 .spec-card p:last-child{margin:0;font-size:.92rem;color:var(--gris)}
-/* 03 Logotipo: ALIMENTOS y Mary se resaltan al pasar el cursor */
-.spec-card .inline-logo{transform-origin:left center;transition:transform .45s var(--ease), filter .45s var(--ease)}
-.spec-card:hover .inline-logo{transform:scale(1.1) translateY(-2px);filter:drop-shadow(0 6px 10px rgba(199,0,23,.28))}
+/* 03 Logotipo: ALIMENTOS y Mary se resaltan solo al pasar el cursor sobre la palabra.
+   La caja del SVG se ajusta exactamente a la palabra (sin espacio sobrante a la derecha). */
+.spec-card .inline-logo{width:auto;aspect-ratio:28.4/8.3;transform-origin:left center;transition:transform .45s var(--ease), filter .45s var(--ease)}
+.spec-card .inline-logo.alim{width:auto;aspect-ratio:40.8/5.85}
+.spec-card .inline-logo:hover{transform:scale(1.1) translateY(-2px);filter:drop-shadow(0 6px 10px rgba(199,0,23,.28))}
 @media (max-width:860px){.cards-3{grid-template-columns:1fr}}
 .guide{transition:opacity .4s}
 .guides-off .guide{opacity:0}
@@ -319,7 +322,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .protect .tabs{margin-top:1rem}
 .reduce{margin-top:4rem}
 .reduce-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.4rem}
-.reduce-head p{margin:0;color:var(--gris);max-width:48ch}
+.reduce-head p{margin:0;color:var(--gris);max-width:48ch;font-size:.9rem}
 .reduce-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
 .reduce-card{background:#fff;border-radius:var(--r);padding:1.4rem;display:grid;gap:1rem;box-shadow:0 1px 0 var(--linea);transition:box-shadow .3s}
 .reduce-card.is-low{box-shadow:inset 0 0 0 2px var(--rojo)}
@@ -368,7 +371,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* ---------- Textura ---------- */
 .texture-lab{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(1.5rem,4vw,3rem);align-items:stretch}
-.texture-preview{border-radius:var(--r);aspect-ratio:4/3;min-width:0;position:relative;overflow:hidden;background-color:var(--rojo);box-shadow:0 30px 60px rgba(60,0,8,.35), inset 0 0 0 1px rgba(255,255,255,.15)}
+.texture-preview{border-radius:var(--r);aspect-ratio:4/3;min-width:0;position:relative;overflow:hidden;background-color:var(--rojo);transition:background-color .3s ease;box-shadow:0 30px 60px rgba(60,0,8,.35), inset 0 0 0 1px rgba(255,255,255,.15)}
 .texture-preview[data-bg="white"]{box-shadow:0 30px 60px rgba(60,0,8,.35)}
 /* Trama con margen propio: isotipos completos, sin invadir la franja del logo (como en el arte final) */
 .texture-field{position:absolute;inset:0;width:100%;height:100%}

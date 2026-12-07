@@ -374,7 +374,7 @@ const RAMP = [
    --------------------------------------------------------- */
 (() => {
   if (!$('#rainbow')) return;
-  const SW = [ROJO,'#EA5B25', '#F08A24', '#F7A823', '#FFD200', '#FFF200', '#F2E500', '#C4D82E', '#8DC63F', '#3AAA35',
+  const SW = [ROJO,'#EA5B25', '#F08A24', '#F7A823', '#FFD200', '#FFF200', '#C4D82E', '#8DC63F', '#3AAA35',
               '#009B77', '#00A19A', '#00A0C6', '#0083C9', '#2B5BA8', '#3F3F8F', '#6A3D8F', '#161213', '#FFFFFF'];
   const stage = $('#oncolorStage'), logo = $('#oncolorLogo'), status = $('#oncolorStatus');
   const picker = $('#oncolorPicker'), hexLbl = $('#oncolorHex');
@@ -387,8 +387,9 @@ const RAMP = [
     const cw = contrast(bg, '#FFFFFF');
     // Amarillos, naranjas y verdes saturados también llevan la marca en blanco (criterio del equipo de diseño).
     const warm = h >= 30 && h <= 130 && s > .45 && l > .3 && l < .8;
-    // Amarillos (como #FFF200): la marca va en Rojo Mary y siempre requiere aprobación de Mercadeo.
-    const yellow = h >= 44 && h <= 64 && s > .6 && l > .4;
+    // Amarillos limón (como #FFF200): la marca va en Rojo Mary y requiere aprobación de Mercadeo.
+    // Los amarillos dorados (como #FFD200, tono < 52°) siguen con la marca en blanco.
+    const yellow = h >= 52 && h <= 64 && s > .6 && l > .4;
     let color, dot, msg;
     if (yellow) {
       color = ROJO; dot = '#F2A900';
@@ -517,11 +518,14 @@ const tex = { bg: 'red', scale: 48, op: 18 };
 const ROJO_OSCURO = '#9F0012';
 /* Colores de la trama según fondo e intensidad.
    Fondo rojo hasta 20 %: trama oscura sobre Rojo Mary.
-   Sobre 20 % se invierte: la trama pasa a Rojo Mary y el fondo se oscurece hasta #9F0012 (en 40 %). */
+   Sobre 20 % se invierte: la trama pasa a Rojo Mary y el fondo se oscurece de forma pareja hasta #9F0012 (en 40 %).
+   El fondo invertido arranca ya un 40 % oscurecido para que la trama se vea desde el primer paso
+   (si arrancara en Rojo Mary, entre 21 y 25 % la trama desaparecería). */
 function texColors(bg, opPct) {
   if (bg === 'white') return { bg: '#FFFFFF', fg: ROJO, op: Math.min(1, opPct / 100) };
   if (opPct <= 20) return { bg: ROJO, fg: '#5C000B', op: Math.min(1, opPct / 50) };
-  return { bg: mix(ROJO, ROJO_OSCURO, Math.min(1, (opPct - 20) / 20)), fg: ROJO, op: 1 };
+  const t = .4 + .6 * Math.min(1, (opPct - 20) / 20);
+  return { bg: mix(ROJO, ROJO_OSCURO, t), fg: ROJO, op: 1 };
 }
 (() => {
   const prev = $('#texturePreview');
@@ -995,6 +999,15 @@ const setMenu = open => {
   else { menu.classList.remove('is-open'); setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 700); }
 };
 menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+// El índice está oculto (display:none), así que el navegador no descarga su fondo hasta el primer clic
+// y se alcanzaba a ver cargando. Se descarga y decodifica por adelantado, cuando la página ya cargó.
+const warmMenuBg = () => {
+  const img = new Image();
+  img.src = 'assets/img/fondo-indice.webp';
+  img.decode?.().catch(() => {});
+  menu._bg = img; // mantener la referencia para que siga en la memoria del navegador
+};
+document.readyState === 'complete' ? warmMenuBg() : addEventListener('load', warmMenuBg, { once: true });
 menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
 
@@ -1002,7 +1015,8 @@ let ticking = false;
 function onScroll() {
   const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
   bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-  nav.classList.toggle('is-solid', y > innerHeight * .85);
+  // En el manual la barra se vuelve sólida al salir del hero; en descargas, apenas se hace scroll
+  nav.classList.toggle('is-solid', y > (isManual ? innerHeight * .85 : 24));
   let cur = sections[0];
   for (const s of sections) if (s.getBoundingClientRect().top <= innerHeight * .4) cur = s;
   if (chapterLbl.textContent !== cur.dataset.title) chapterLbl.textContent = cur.dataset.title;
