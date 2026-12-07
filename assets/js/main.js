@@ -374,7 +374,7 @@ const RAMP = [
    --------------------------------------------------------- */
 (() => {
   if (!$('#rainbow')) return;
-  const SW = [ROJO,'#EA5B25', '#F08A24', '#F7A823', '#FFD200', '#F2E500', '#C4D82E', '#8DC63F', '#3AAA35',
+  const SW = [ROJO,'#EA5B25', '#F08A24', '#F7A823', '#FFD200', '#FFF200', '#F2E500', '#C4D82E', '#8DC63F', '#3AAA35',
               '#009B77', '#00A19A', '#00A0C6', '#0083C9', '#2B5BA8', '#3F3F8F', '#6A3D8F', '#161213', '#FFFFFF'];
   const stage = $('#oncolorStage'), logo = $('#oncolorLogo'), status = $('#oncolorStatus');
   const picker = $('#oncolorPicker'), hexLbl = $('#oncolorHex');
@@ -387,8 +387,13 @@ const RAMP = [
     const cw = contrast(bg, '#FFFFFF');
     // Amarillos, naranjas y verdes saturados también llevan la marca en blanco (criterio del equipo de diseño).
     const warm = h >= 30 && h <= 130 && s > .45 && l > .3 && l < .8;
+    // Amarillos (como #FFF200): la marca va en Rojo Mary y siempre requiere aprobación de Mercadeo.
+    const yellow = h >= 44 && h <= 64 && s > .6 && l > .4;
     let color, dot, msg;
-    if (cw < 1.6 && !warm) {
+    if (yellow) {
+      color = ROJO; dot = '#F2A900';
+      msg = `<b>Marca en Rojo Mary</b> Fondo amarillo: requiere aprobación de Mercadeo. Contraste ${contrast(bg, ROJO).toFixed(1)}:1`;
+    } else if (cw < 1.6 && !warm) {
       color = contrast(bg, ROJO) >= 3 ? ROJO : CARBON;
       dot = '#2E7D32'; msg = `<b>Positivo</b> Fondo claro: la marca va en Rojo Mary. Contraste ${contrast(bg, color).toFixed(1)}:1`;
     } else if (cw < 2.4) {
@@ -509,8 +514,15 @@ const RAMP = [
    11. TEXTURA — laboratorio
    --------------------------------------------------------- */
 const tex = { bg: 'red', scale: 48, op: 18 };
-const TEX_BG = { red: ROJO, white: '#FFFFFF' };
-const texFg = () => (tex.bg === 'red' ? '#5C000B' : ROJO);
+const ROJO_OSCURO = '#9F0012';
+/* Colores de la trama según fondo e intensidad.
+   Fondo rojo hasta 20 %: trama oscura sobre Rojo Mary.
+   Sobre 20 % se invierte: la trama pasa a Rojo Mary y el fondo se oscurece hasta #9F0012 (en 40 %). */
+function texColors(bg, opPct) {
+  if (bg === 'white') return { bg: '#FFFFFF', fg: ROJO, op: Math.min(1, opPct / 100) };
+  if (opPct <= 20) return { bg: ROJO, fg: '#5C000B', op: Math.min(1, opPct / 50) };
+  return { bg: mix(ROJO, ROJO_OSCURO, Math.min(1, (opPct - 20) / 20)), fg: ROJO, op: 1 };
+}
 (() => {
   const prev = $('#texturePreview');
   if (!prev) return;
@@ -518,9 +530,9 @@ const texFg = () => (tex.bg === 'red' ? '#5C000B' : ROJO);
   // Composición del arte final: la trama solo usa isotipos completos, deja margen en los bordes
   // y se detiene antes de la franja del logo. El isotipo de la trama mide lo mismo que el del logo.
   const paint = () => {
-    prev.style.backgroundColor = TEX_BG[tex.bg];
+    const tc = texColors(tex.bg, tex.op), op = tc.op;
+    prev.style.backgroundColor = tc.bg;
     prev.dataset.bg = tex.bg;
-    const op = Math.min(1, tex.bg === 'red' ? tex.op / 100 * 2 : tex.op / 100);
     const W = prev.clientWidth, H = prev.clientHeight, s = tex.scale, k = s / 18.93;
     const isoW = 21.143 * k, dx = TW * k, dy = TH / 2 * k;
     const side = s, top = 1.25 * s, logoBottom = 1.25 * s, fieldBottom = H - (logoBottom + s + 1.25 * s);
@@ -541,7 +553,7 @@ const texFg = () => (tex.bg === 'red' ? '#5C000B' : ROJO);
     const mask = `linear-gradient(to right, transparent ${L}px, #000 ${L + f}px, #000 ${R - f}px, transparent ${R}px), linear-gradient(to bottom, transparent ${T}px, #000 ${T + f}px, #000 ${B - f}px, transparent ${B}px)`;
     field.style.setProperty('--tf-mask', mask);
     field.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    field.innerHTML = `<g fill="${texFg()}" fill-opacity="${op.toFixed(3)}"><g class="tf-move" style="--mx:${dx.toFixed(2)}px;--my:${(2 * dy).toFixed(2)}px">${uses}</g></g>`;
+    field.innerHTML = `<g fill="${tc.fg}" fill-opacity="${op.toFixed(3)}"><g class="tf-move" style="--mx:${dx.toFixed(2)}px;--my:${(2 * dy).toFixed(2)}px">${uses}</g></g>`;
     tLogo.style.height = `${s}px`; tLogo.style.width = `${(s * 96 / 18.93).toFixed(1)}px`; tLogo.style.bottom = `${logoBottom}px`;
     $('#texScaleV').textContent = `${tex.scale} px`;
     $('#texOpV').textContent = `${tex.op}%`;
@@ -559,14 +571,13 @@ const texFg = () => (tex.bg === 'red' ? '#5C000B' : ROJO);
   paint();
 })();
 function textureFileSVG(bg = 'red', scale = 48, opPct = 18, W = 1920, H = 1080) {
-  const k = scale / 18.93, op = Math.min(1, bg === 'red' ? opPct / 50 : opPct / 100);
-  const fg = bg === 'red' ? '#5C000B' : ROJO;
+  const k = scale / 18.93, { bg: bgc, fg, op } = texColors(bg, opPct);
   const pos = [[TW / 2, TH / 4], [0, TH * 3 / 4], [TW, TH * 3 / 4]];
   const uses = pos.map(([x, y]) => `<use href="#t" transform="translate(${(x - CX).toFixed(2)} ${(y - CY).toFixed(2)})"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs><g id="t" fill-rule="evenodd">${isoPaths}</g>
 <pattern id="p" patternUnits="userSpaceOnUse" width="${(TW * k).toFixed(3)}" height="${(TH * k).toFixed(3)}"><g transform="scale(${k.toFixed(4)})" fill="${fg}" fill-opacity="${op}">${uses}<use href="#t" transform="translate(${(TW / 2 - CX).toFixed(2)} ${(TH * 5 / 4 - CY).toFixed(2)})"/><use href="#t" transform="translate(${(-CX).toFixed(2)} ${(-TH / 4 - CY).toFixed(2)})"/><use href="#t" transform="translate(${(TW - CX).toFixed(2)} ${(-TH / 4 - CY).toFixed(2)})"/></g></pattern></defs>
-<rect width="100%" height="100%" fill="${TEX_BG[bg]}"/><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
+<rect width="100%" height="100%" fill="${bgc}"/><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
 }
 
 /* ---------------------------------------------------------
