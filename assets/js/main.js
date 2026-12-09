@@ -593,7 +593,7 @@ function textureFileSVG(bg = 'red', scale = 48, opPct = 18, W = 1920, H = 1080) 
   const st = { w: 700, size: 72, up: true };
   const paint = () => {
     t.style.fontWeight = st.w;
-    t.style.fontSize = `${st.size}px`;
+    t.style.fontSize = `min(${st.size}px, 13vw)`; // en celular no corta palabras a la mitad
     t.style.textTransform = st.up ? 'uppercase' : 'none';
     $('#tSizeV').textContent = st.size;
   };
@@ -808,7 +808,7 @@ function sigHTML(d) {
 }
 // Muestra ilustrativa y fija (sin formulario): el manual no genera firmas personalizadas.
 (async () => {
-  if (!$('#sigOut')) return;
+  if (!$('#sigOut') || $('#firma')?.hidden) return; // sección oculta: no se genera nada
   try { sigLogoURL = (await sigLogoCanvas()).toDataURL('image/png'); } catch (e) { sigLogoURL = ''; }
   $('#sigOut').innerHTML = sigHTML({
     name: 'Nombre Apellido', role: 'Cargo que desempeña', phone: '+58 000 000 00 00', ext: '000',

@@ -8,13 +8,14 @@
 <meta name="theme-color" content="#C70017">
 <!-- En revisión por el equipo de diseño: no indexar en buscadores. Quitar esta línea al aprobarse. -->
 <meta name="robots" content="noindex, nofollow">
+<!-- Seguridad: la página solo puede cargar archivos de este mismo sitio (sin scripts ni recursos de terceros) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" id="favicon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;700;900&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/roboto-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
-<!-- Transición entre páginas: si venimos del otro sitio (manual ↔ descargas), el cargador arranca visible -->
-<script>try{if(sessionStorage.getItem('mary-pl')){document.documentElement.classList.add('pl-in');setTimeout(function(){document.documentElement.classList.remove('pl-in')},4000)}}catch(e){}</script>
+<!-- Transición entre páginas (manual ↔ descargas): debe ir en el head, antes de pintar -->
+<script src="assets/js/transicion.js"></script>
 </head>
 <body>
 <div class="page-loader" aria-hidden="true"><svg class="pl-iso" viewBox="72.4 -2.4 26 23.7"></svg></div>
@@ -50,7 +51,7 @@
   <div class="container hero-inner">
     <div class="hero-copy">
       <p class="eyebrow light">Manual de marca · Edición digital 2026</p>
-      <h1 class="hero-title"><span>Juntos</span> <span>hacen</span> <span>la marca.</span></h1>
+      <h1 class="hero-title"><span>Cómo</span><span>nos</span> <span>vemos.</span></h1>
       <p class="hero-lead">Bienvenido al Centro de Marca de Alimentos Mary, una guía integral que reúne los fundamentos estratégicos y visuales que establecen los criterios necesarios para garantizar la consistencia en cada soporte impreso y digital.</p>
       <div class="hero-cta">
         <a class="btn btn-light" href="#esencia">Explorar el manual</a>
@@ -345,7 +346,7 @@
           <div class="reduce-rule"><p class="rr-k">Isotipo</p><p class="rr-row"><span>Impresión / digital</span><b>0.6 cm</b></p><p class="rr-row"><span>Textil</span><b>0.8 cm</b></p></div>
         </div>
         <figure class="reduce-photo">
-          <img src="assets/img/aplicacion-boligrafo.png" alt="Bolígrafo rojo con la marca Alimentos Mary en blanco, ejemplo de reducción" loading="lazy">
+          <img src="assets/img/aplicacion-boligrafo.webp" width="720" height="181" alt="Bolígrafo rojo con la marca Alimentos Mary en blanco, ejemplo de reducción" loading="lazy" decoding="async">
           <figcaption>Ejemplo de reducción en artículo promocional.</figcaption>
         </figure>
       </div>
@@ -399,21 +400,21 @@
         <p class="spec-k">Titulares · display</p>
         <p class="font-big" style="font-weight:900">Aa</p>
         <h3 style="font-weight:900">Roboto Condensed Black</h3>
-        <p>Peso 900. Títulos principales, portadas, cifras destacadas. Preferiblemente en mayúsculas.</p>
+        <p>Títulos principales, portadas, cifras destacadas. Preferiblemente en mayúsculas.</p>
         <p class="glyphs" style="font-weight:900">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz<br>1234567890</p>
       </article>
       <article class="font-card">
         <p class="spec-k">Subtítulos · botones · etiquetas</p>
         <p class="font-big" style="font-weight:700">Aa</p>
         <h3 style="font-weight:700">Roboto Condensed Bold</h3>
-        <p>Peso 700. Subtítulos, menús, botones, etiquetas y datos que deben resaltar dentro del texto.</p>
+        <p>Subtítulos, menús, botones, etiquetas y datos que deben resaltar dentro del texto.</p>
         <p class="glyphs" style="font-weight:700">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz<br>1234567890</p>
       </article>
       <article class="font-card">
         <p class="spec-k">Párrafos · textos de lectura</p>
         <p class="font-big" style="font-weight:300">Aa</p>
         <h3 style="font-weight:300">Roboto Condensed Light</h3>
-        <p>Peso 300. Párrafos, descripciones, notas y textos de lectura continua.</p>
+        <p>Párrafos, descripciones, notas y textos de lectura continua.</p>
         <p class="glyphs" style="font-weight:300">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz<br>1234567890</p>
       </article>
     </div>
@@ -441,13 +442,13 @@
         <label class="ctrl inline"><span class="spec-k">Tamaño <b id="tSizeV">72</b></span><input type="range" id="tSize" min="16" max="140" value="72"></label>
         <label class="switch"><input type="checkbox" id="tUpper" checked><span></span> Altas</label>
       </div>
-      <p class="tester-text" id="tText" contenteditable="true" spellcheck="false">Alimentos que unen a la familia</p>
+      <p class="tester-text" id="tText" contenteditable="plaintext-only" spellcheck="false">Alimentos que unen a la familia</p>
       <p class="note">El texto es editable: escribe lo que quieras probar.</p>
     </div>
 
     <div class="sub-head reveal">
       <h3 class="h-md">Escala tipográfica web</h3>
-      <p>Jerarquía para sitio web, intranet y presentaciones digitales. Todo en Roboto Condensed.</p>
+      <p>Jerarquía para sitio web, intranet y presentaciones digitales. Todo en Roboto Condensed, una tipografía que posee todos sus caracteres en español.</p>
     </div>
     <div class="scale reveal">
       <div class="scale-row"><span>Display · Black · 72/76</span><p style="font:900 clamp(2.4rem,6vw,4.5rem)/1.05 var(--f-title);text-transform:uppercase">Tiene más para dar</p></div>

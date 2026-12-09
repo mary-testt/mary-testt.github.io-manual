@@ -8,13 +8,14 @@
 <meta name="theme-color" content="#C70017">
 <!-- En revisión por el equipo de diseño: no indexar en buscadores. Quitar esta línea al aprobarse. -->
 <meta name="robots" content="noindex, nofollow">
+<!-- Seguridad: la página solo puede cargar archivos de este mismo sitio (sin scripts ni recursos de terceros) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" id="favicon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;700;900&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/roboto-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
-<!-- Transición entre páginas: si venimos del otro sitio (manual ↔ descargas), el cargador arranca visible -->
-<script>try{if(sessionStorage.getItem('mary-pl')){document.documentElement.classList.add('pl-in');setTimeout(function(){document.documentElement.classList.remove('pl-in')},4000)}}catch(e){}</script>
+<!-- Transición entre páginas (manual ↔ descargas): debe ir en el head, antes de pintar -->
+<script src="assets/js/transicion.js"></script>
 </head>
 <body>
 <div class="page-loader" aria-hidden="true"><svg class="pl-iso" viewBox="72.4 -2.4 26 23.7"></svg></div>
