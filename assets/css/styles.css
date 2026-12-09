@@ -479,8 +479,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .wordmark-stage{padding-top:3.8rem}                      /* el interruptor «Mostrar guías» ya no tapa «Mary» */
   .wordmark-stage .switch{top:1rem;right:1rem}
   .protect-stage{min-height:0}                             /* sin espacio vacío bajo el diagrama */
-  .tab{padding:.65rem .8rem;letter-spacing:.08em}          /* las pestañas caben en una línea */
+  .tab{padding:.65rem .6rem;letter-spacing:.06em;gap:.35rem} /* las pestañas caben en una línea */
+  .tab .pill-new{padding:.3rem .45rem;letter-spacing:.08em}
+  .tab .pill-new::before{display:none}
   .app-tile figcaption{flex-direction:column;gap:.2rem;letter-spacing:.08em}
+}
+@media (max-width:380px){
+  .tab{font-size:.72rem}
 }
 
 /* ---------- Digital ---------- */
@@ -728,4 +733,15 @@ html.pl-in .pl-iso,html.pl-out .pl-iso{transform:none}
   .reveal{opacity:1;transform:none}
   .esencia{height:auto}.esencia-sticky{position:static;height:auto;padding:4rem 0}
   .section{break-inside:avoid-page}
+}
+
+/* Pantallas táctiles (va al final para que ninguna regla anterior lo pise):
+   controles con área de toque cómoda, sin cambiar cómo se ven */
+@media (pointer:coarse){
+  input[type=range]{height:30px;background:linear-gradient(var(--linea),var(--linea)) center/100% 4px no-repeat}
+  .section-red input[type=range]{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)) center/100% 4px no-repeat}
+  input[type=range]::-webkit-slider-thumb{width:24px;height:24px}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px}
+  .seg button,.tab{min-height:40px}
+  .dl-colors .dlc-codes button{padding:.65rem .6rem;margin:-.65rem -.6rem}
 }
